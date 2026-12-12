@@ -3,8 +3,6 @@ package com.ironstar.armada.entity;
 import com.ironstar.armada.physics.PhysicalBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -129,11 +127,6 @@ public class PhysicsBlockEntity extends Entity {
     @Override
     public boolean saveAsPassenger(CompoundTag tag) {
         return false;
-    }
-
-    @Override
-    public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
     }
 
     @Override
