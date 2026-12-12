@@ -57,14 +57,19 @@ jobs:
           JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)
           echo "JAR=$JAR"
           echo "size=$(stat -c%s "$JAR")"
+          echo "--- build/libs ---"
+          ls -la build/libs
           unzip -l "$JAR" | head -60
 
       - name: Upload jar as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: iron-star-armada-${{ steps.version.outputs.version }}
-          path: build/libs/*.jar
+          path: |
+            build/libs/*.jar
           if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 6
 
       # main ブランチへの push のときだけ GitHub Release を作成して jar を添付する
       - name: Create GitHub Release
