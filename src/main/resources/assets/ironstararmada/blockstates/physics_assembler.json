@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "ironstararmada:block/physics_assembler" },
+    "facing=east":  { "model": "ironstararmada:block/physics_assembler", "y": 90 },
+    "facing=south": { "model": "ironstararmada:block/physics_assembler", "y": 180 },
+    "facing=west":  { "model": "ironstararmada:block/physics_assembler", "y": 270 }
+  }
+}
