@@ -1,0 +1,54 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Build with Gradle
+        run: ./gradlew build --no-daemon
+
+      - name: Upload jar as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iron-star-armada-jar
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+      # main ブランチへの push のときだけ GitHub Release を作成して jar を添付する
+      - name: Create GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Iron Star Armada v${{ github.run_number }}
+          body: |
+            自動ビルドされた Iron Star Armada の jar です。
+
+            - Minecraft: 1.20.1
+            - Forge: 47.4.0
+            - コミット: ${{ github.sha }}
+          files: build/libs/*.jar
+          generate_release_notes: true
