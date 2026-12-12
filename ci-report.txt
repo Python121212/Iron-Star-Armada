@@ -1,26 +1,37 @@
+BUILD_EXIT=0
 ### jar: build/libs/ironstararmada-0.2.0.jar
-
-### jolt java classes present?
-0
-0
-
-### top-level packages
-assets/
-com/
-data/
-natives/
-
-### natives
+### jolt java class count:
+602
+### jolt sample:
+        0  1970-01-11 22:58   com/github/stephengold/
+        0  1970-01-11 22:58   com/github/stephengold/joltjni/
+    11733  2026-12-12 04:51   com/github/stephengold/joltjni/AaBox.class
+     3383  2026-12-12 04:51   com/github/stephengold/joltjni/AaBoxCast.class
+     2290  2026-12-12 04:51   com/github/stephengold/joltjni/AddConvexRadiusSupport.class
+     2297  2026-12-12 04:51   com/github/stephengold/joltjni/AddConvexRadiusTab.class
+     1447  2026-12-12 04:51   com/github/stephengold/joltjni/AdditionalConstraint.class
+     1919  2026-12-12 04:51   com/github/stephengold/joltjni/AllHitCastRayCollector.class
+grep: write error: Broken pipe
+### natives:
         0  1970-01-11 22:58   natives/
-  4448648  2026-12-12 04:48   natives/joltjni-linux-arm64.so
-  3973944  2026-12-12 04:48   natives/joltjni-linux-x64.so
-  3440992  2026-12-12 04:48   natives/joltjni-macos-arm64.dylib
-  3611384  2026-12-12 04:48   natives/joltjni-macos-x64.dylib
-  3689472  2026-12-12 04:48   natives/joltjni-windows-x64.dll
-
-### sample jolt entries
-  4448648  2026-12-12 04:48   natives/joltjni-linux-arm64.so
-  3973944  2026-12-12 04:48   natives/joltjni-linux-x64.so
-  3440992  2026-12-12 04:48   natives/joltjni-macos-arm64.dylib
-  3611384  2026-12-12 04:48   natives/joltjni-macos-x64.dylib
-  3689472  2026-12-12 04:48   natives/joltjni-windows-x64.dll
+  4448648  2026-12-12 04:51   natives/joltjni-linux-arm64.so
+  3973944  2026-12-12 04:51   natives/joltjni-linux-x64.so
+  3440992  2026-12-12 04:51   natives/joltjni-macos-arm64.dylib
+  3611384  2026-12-12 04:51   natives/joltjni-macos-x64.dylib
+  3689472  2026-12-12 04:51   natives/joltjni-windows-x64.dll
+### jolt task log:
+[jolt] contents of jolt-jni-Linux64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, linux/x86-64/com/github/stephengold/libjoltjni.so
+[jolt] extracted linux/x86-64/com/github/stephengold/libjoltjni.so -> joltjni-linux-x64.so
+[jolt] contents of jolt-jni-Linux_ARM64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, linux/aarch64/com/github/stephengold/libjoltjni.so
+[jolt] extracted linux/aarch64/com/github/stephengold/libjoltjni.so -> joltjni-linux-arm64.so
+[jolt] contents of jolt-jni-Windows64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, windows/x86-64/com/github/stephengold/joltjni.dll
+[jolt] extracted windows/x86-64/com/github/stephengold/joltjni.dll -> joltjni-windows-x64.dll
+[jolt] contents of jolt-jni-MacOSX64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, osx/x86-64/com/github/stephengold/libjoltjni.dylib
+[jolt] extracted osx/x86-64/com/github/stephengold/libjoltjni.dylib -> joltjni-macos-x64.dylib
+[jolt] contents of jolt-jni-MacOSX_ARM64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, osx/aarch64/com/github/stephengold/libjoltjni.dylib
+[jolt] extracted osx/aarch64/com/github/stephengold/libjoltjni.dylib -> joltjni-macos-arm64.dylib
+[jolt] natives in build/natives: [joltjni-windows-x64.dll, joltjni-linux-arm64.so, joltjni-macos-arm64.dylib, joltjni-linux-x64.so, joltjni-macos-x64.dylib]
+[jolt] embedding java classes from jolt-jni-Linux64-5.1.0.jar
+[jolt] embedded 611 files
+### errors:
+90:BUILD SUCCESSFUL in 1m 33s
