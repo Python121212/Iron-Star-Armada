@@ -89,6 +89,17 @@ public final class PhysicsManager {
      * @return 生成した物理ブロック。利用不可なら null
      */
     public PhysicalBlock addBlock(ServerLevel level, BlockPos pos, Direction up) {
+        return addBlock(level, pos, up, up);
+    }
+
+    /**
+     * ブロックを物理化し、対応するエンティティをワールドにスポーンさせる。
+     *
+     * @param up           物理的な上方向（通常は UP）
+     * @param visualFacing 見た目の向き（水平 4 方向）
+     */
+    public PhysicalBlock addBlock(ServerLevel level, BlockPos pos,
+                                  Direction up, Direction visualFacing) {
         if (!isAvailable()) {
             return null;
         }
@@ -100,10 +111,10 @@ public final class PhysicsManager {
             LOGGER.info("[Iron Star Armada] Created physics ground plane at y={}", pos.getY() - 1.0);
         }
 
-        PhysicalBlock physicalBlock = PhysicalBlock.spawn(physicsWorld, pos, up);
+        PhysicalBlock physicalBlock = PhysicalBlock.spawn(physicsWorld, pos, up, visualFacing);
 
         PhysicsBlockEntity entity = PhysicsBlockEntity.create(
-                ModRegistry.PHYSICS_BLOCK_ENTITY.get(), level, physicalBlock, up);
+                ModRegistry.PHYSICS_BLOCK_ENTITY.get(), level, physicalBlock, visualFacing);
         level.addFreshEntity(entity);
 
         blocksByDimension

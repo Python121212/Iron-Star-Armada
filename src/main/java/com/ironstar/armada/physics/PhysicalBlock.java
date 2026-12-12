@@ -26,11 +26,15 @@ public final class PhysicalBlock {
     private final Body body;
     private final BlockPos originPos;
     private final net.minecraft.world.phys.Vec3 spawnPos;
+    /** 見た目の向き（水平 4 方向）。描画にだけ使う。 */
+    private final Direction visualFacing;
 
-    private PhysicalBlock(Body body, BlockPos originPos, net.minecraft.world.phys.Vec3 spawnPos) {
+    private PhysicalBlock(Body body, BlockPos originPos,
+                          net.minecraft.world.phys.Vec3 spawnPos, Direction visualFacing) {
         this.body = body;
         this.originPos = originPos;
         this.spawnPos = spawnPos;
+        this.visualFacing = visualFacing;
     }
 
     /**
@@ -41,6 +45,19 @@ public final class PhysicalBlock {
      * @param up    アセンブラーが向いている方向（ローカル +Y をこの方向に合わせる）
      */
     public static PhysicalBlock spawn(ArmadaPhysicsWorld world, BlockPos pos, Direction up) {
+        return spawn(world, pos, up, up);
+    }
+
+    /**
+     * 新しい物理ブロックを生成して物理ワールドに追加する。
+     *
+     * @param world         物理ワールド
+     * @param pos           ブロックのワールド座標
+     * @param up            物理的な上方向（通常は {@link Direction#UP}）
+     * @param visualFacing  見た目の向き（水平 4 方向）。描画にだけ使う
+     */
+    public static PhysicalBlock spawn(ArmadaPhysicsWorld world, BlockPos pos,
+                                      Direction up, Direction visualFacing) {
         double cx = pos.getX() + 0.5;
         double cy = pos.getY() + 0.5;
         double cz = pos.getZ() + 0.5;
@@ -63,7 +80,8 @@ public final class PhysicalBlock {
         Body body = bodyInterface.createBody(bcs);
         bodyInterface.addBody(body, EActivation.Activate);
 
-        return new PhysicalBlock(body, pos, new net.minecraft.world.phys.Vec3(cx, cy, cz));
+        return new PhysicalBlock(body, pos, new net.minecraft.world.phys.Vec3(cx, cy, cz),
+                visualFacing);
     }
 
     /**
@@ -157,6 +175,11 @@ public final class PhysicalBlock {
      */
     public int bodyId() {
         return body.getId();
+    }
+
+    /** 見た目の向き（水平 4 方向）。描画にだけ使う。 */
+    public Direction visualFacing() {
+        return visualFacing;
     }
 
     /** 生成時のブロック座標。 */

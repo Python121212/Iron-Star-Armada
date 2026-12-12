@@ -54,11 +54,11 @@ public class PhysicsBlockEntity extends Entity {
      * 新しい物理ブロック用のエンティティを作る（サーバー側でのみ呼ばれる）。
      */
     public static PhysicsBlockEntity create(EntityType<PhysicsBlockEntity> type, Level level,
-                                            PhysicalBlock physicalBlock, Direction up) {
+                                            PhysicalBlock physicalBlock, Direction visualFacing) {
         PhysicsBlockEntity entity = new PhysicsBlockEntity(type, level);
         entity.physicalBlock = physicalBlock;
         entity.entityData.set(DATA_KIND, KIND_ASSEMBLER);
-        entity.entityData.set(DATA_FACING, up.get3DDataValue());
+        entity.entityData.set(DATA_FACING, visualFacing.get3DDataValue());
         return entity;
     }
 

@@ -26,25 +26,32 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <p>設置すると、そのブロック 1 個が物理化され、アセンブラー本体も
  * 物理ボディと一緒に動く。たたくと力が加わって転がる。</p>
  *
- * <p>設置の向きは「置いた面」と「プレイヤーの視線」に応じて決まる。</p>
+ * <p>{@link #FACING} は<b>見た目の向き</b>（水平 4 方向）を表す。
+ * 物理エンジンに渡す「上方向」は常にワールドの上（{@link Direction#UP}）で、
+ * 設置面の向きとは独立している。これにより、どの面に置いても
+ * ブロックは正立したまま物理化される。</p>
  */
 public class PhysicsAssemblerBlock extends Block {
 
     /**
-     * 上面の向き。水平 4 方向（N/E/S/W）のみ使用する。
-     * 設置面と視線から向きが決まる。
+     * 見た目の向き（水平 4 方向）。
+     * 設置面と視線から決まり、モデルの回転に使われる。
      */
     public static final DirectionProperty FACING =
             DirectionProperty.create("facing", Direction.Plane.HORIZONTAL);
 
-    // 見た目: ベース（下）＋左右のフレーム＋上部の柱
+    // ---- 見た目（参考画像に寄せた「フレーム構造」）----
+    // 底面ベース + 四隅の柱 + 上面フレーム
     private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(0, 0, 0, 16, 3, 16),      // ベース
-            Block.box(2, 3, 2, 5, 15, 5),       // 柱 1
-            Block.box(2, 3, 11, 5, 15, 14),     // 柱 2
-            Block.box(11, 3, 2, 14, 15, 5),     // 柱 3
-            Block.box(11, 3, 11, 14, 15, 14),   // 柱 4
-            Block.box(2, 11, 2, 14, 15, 14)     // 上板
+            Block.box(0, 0, 0, 16, 2, 16),        // 底面ベース（薄い）
+            Block.box(0, 2, 0, 2, 14, 2),         // 柱（北西）
+            Block.box(14, 2, 0, 16, 14, 2),       // 柱（北東）
+            Block.box(0, 2, 14, 2, 14, 16),       // 柱（南西）
+            Block.box(14, 2, 14, 16, 14, 16),     // 柱（南東）
+            Block.box(0, 14, 0, 16, 16, 3),       // 上面フレーム（北）
+            Block.box(0, 14, 13, 16, 16, 16),     // 上面フレーム（南）
+            Block.box(0, 14, 3, 3, 16, 13),       // 上面フレーム（西）
+            Block.box(13, 14, 3, 16, 16, 13)      // 上面フレーム（東）
     );
 
     public PhysicsAssemblerBlock(Properties properties) {
@@ -58,10 +65,10 @@ public class PhysicsAssemblerBlock extends Block {
     }
 
     /**
-     * 設置時の向きを決める。
+     * 設置時の見た目の向きを決める。
      *
-     * <p>「どの面に置いたか」と「プレイヤーの視線」から上面方向を決める。
-     * 横の面に置いた場合はその面の方向を、上面・下面は視点方向を使う。</p>
+     * <p>「どの面に置いたか」と「プレイヤーの視線」から水平 4 方向を選ぶ。
+     * 横の面に置いた場合はその面の方向、上面・下面は視線方向を使う。</p>
      */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -99,13 +106,15 @@ public class PhysicsAssemblerBlock extends Block {
         if (!(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.PASS;
         }
-        Direction facing = state.getValue(FACING);
 
-        // 先にブロックを消してから物理化する（クライアント側の表示が
-        // 「ブロック → エンティティ」の順で切り替わるようにする）
+        // 見た目の向き（モデル用）と、物理の上方向（常に UP）を分けて扱う
+        Direction visualFacing = state.getValue(FACING);
+
+        // 先にブロックを消してから物理化する
         serverLevel.removeBlock(pos, false);
 
-        PhysicalBlock physicalBlock = PhysicsManager.get().addBlock(serverLevel, pos, facing);
+        PhysicalBlock physicalBlock =
+                PhysicsManager.get().addBlock(serverLevel, pos, Direction.UP, visualFacing);
         if (physicalBlock != null) {
             // 少しだけ上向きの力を与えて「浮き上がってから落ちる」動きにする
             physicalBlock.applyImpulse(0.0, 0.3, 0.0);
@@ -130,8 +139,6 @@ public class PhysicsAssemblerBlock extends Block {
             net.minecraft.world.phys.Vec3 force =
                     new net.minecraft.world.phys.Vec3(look.x, look.y + 0.2, look.z).normalize();
             PhysicsManager.get().hit(block, force, 6.0f);
-            return;
         }
-        // 物理化されていない場合は何もしない（通常の破壊）
     }
 }
