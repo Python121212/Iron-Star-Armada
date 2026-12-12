@@ -129,32 +129,4 @@ public final class ArmadaPhysicsWorld {
         return physicsSystem;
     }
 
-    /**
-     * 指定した高さに無限平面の地面を作る（ブロックの落下先）。
-     *
-     * <p>ワールドの地形を厳密に再現するのは重いため、
-     * まずは「ブロックが地面に落ちて止まる」ことを優先する。</p>
-     *
-     * @param y 地面の高さ
-     * @return 生成した地面ボディの ID
-     */
-    public int createGround(float y) {
-        com.github.stephengold.joltjni.Plane plane =
-                new com.github.stephengold.joltjni.Plane(
-                        com.github.stephengold.joltjni.Vec3.sAxisY(), -y);
-        com.github.stephengold.joltjni.PlaneShape shape =
-                new com.github.stephengold.joltjni.PlaneShape(plane);
-
-        com.github.stephengold.joltjni.BodyCreationSettings bcs =
-                new com.github.stephengold.joltjni.BodyCreationSettings();
-        bcs.setShape(shape);
-        bcs.setMotionType(com.github.stephengold.joltjni.enumerate.EMotionType.Static);
-        bcs.setObjectLayer(LAYER_STATIC);
-        bcs.setFriction(0.8f);
-
-        var bi = physicsSystem.getBodyInterface();
-        com.github.stephengold.joltjni.Body body = bi.createBody(bcs);
-        bi.addBody(body, com.github.stephengold.joltjni.enumerate.EActivation.DontActivate);
-        return body.getId();
-    }
 }
