@@ -37,7 +37,7 @@ jobs:
       - name: Build with Gradle
         id: build
         continue-on-error: true
-        run: ./gradlew build --no-daemon --stacktrace > build.log 2>&1 || true
+        run: ./gradlew build --no-daemon > build.log 2>&1 || true
         # 失敗しても次のステップでログを出すため continue-on-error
 
       - name: Show build log (on failure)
