@@ -1,0 +1,40 @@
+name: Inspect Jar
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/e8b62b49-iron-star-armada
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build and inspect
+        continue-on-error: true
+        run: |
+          ./gradlew build --no-daemon --console=plain > build.log 2>&1
+          JAR=$(ls build/libs/*.jar | head -1)
+          {
+            echo "### jar: $JAR"
+            echo
+            echo "### jolt java classes present?"
+            unzip -l "$JAR" | grep -c "com/github/stephengold/joltjni" || echo "0"
+            echo
+            echo "### top-level packages"
+            unzip -l "$JAR" | awk '{print $4}' | grep -oE '^[a-zA-Z_]+/' | sort -u | head -30
+            echo
+            echo "### natives"
+            unzip -l "$JAR" | grep natives
+            echo
+            echo "### sample jolt entries"
+            unzip -l "$JAR" | grep joltjni | head -10
+          } > ci-report.txt 2>&1
+          git config user.name bot
+          git config user.email bot@example.com
+          git add -f ci-report.txt
+          git commit -m "inspect [skip ci]" || true
+          git push origin HEAD:arena/e8b62b49-iron-star-armada || true
