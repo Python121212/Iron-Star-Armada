@@ -35,7 +35,21 @@ jobs:
           echo "Mod version: $VERSION"
 
       - name: Build with Gradle
-        run: ./gradlew build --no-daemon --stacktrace
+        id: build
+        continue-on-error: true
+        run: ./gradlew build --no-daemon --stacktrace > build.log 2>&1 || true
+        # 失敗しても次のステップでログを出すため continue-on-error
+
+      - name: Show build log (on failure)
+        if: steps.build.outcome == 'failure'
+        run: |
+          {
+            echo "## Build failed"
+            echo '```'
+            tail -c 40000 build.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
 
       # jar が正しく作られているか（Mod クラスとメタデータが入っているか）を検証する
       - name: Verify jar contents
