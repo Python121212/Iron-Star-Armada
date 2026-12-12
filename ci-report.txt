@@ -1,0 +1,48 @@
+### java
+openjdk version "17.0.21.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+
+### build/libs
+ls: cannot access 'build/libs': No such file or directory
+
+### log (errors first)
+19:FAILURE: Build failed with an exception.
+24:* What went wrong:
+34:BUILD FAILED in 38s
+
+### log tail
+Downloading https://services.gradle.org/distributions/gradle-8.8-bin.zip
+.............10%.............20%.............30%.............40%.............50%.............60%..............70%.............80%.............90%.............100%
+
+Welcome to Gradle 8.8!
+
+Here are the highlights of this release:
+ - Running Gradle on Java 22
+ - Configurable Gradle daemon JVM
+ - Improved IDE performance for large projects
+
+For more details see https://docs.gradle.org/8.8/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.8/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Java: 17.0.21.1, JVM: 17.0.21.1+2 (Eclipse Adoptium), Arch: amd64
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Build file '/home/runner/work/Iron-Star-Armada/Iron-Star-Armada/build.gradle' line: 106
+
+* What went wrong:
+A problem occurred evaluating root project 'Iron-Star-Armada'.
+> Adding a Configuration as a dependency is no longer allowed as of Gradle 8.0.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 38s
