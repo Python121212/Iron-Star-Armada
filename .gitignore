@@ -24,3 +24,6 @@ run-data
 
 # Files from Forge MDK
 forge*changelog.txt
+
+# 参考資料（リポジトリには含めない）
+*.zip

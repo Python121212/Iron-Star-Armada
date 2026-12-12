@@ -43,8 +43,11 @@ public final class PhysicsManager {
     private ArmadaPhysicsWorld physicsWorld;
     private boolean initialized = false;
 
-    /** 地面を作成済みか（今は 1 つの平面のみ）。 */
-    private boolean groundCreated = false;
+    /**
+     * 生成済みの地形コライダー。
+     * その地点の物理ブロックが全部消えたら破棄する。
+     */
+    private final Map<String, List<TerrainEntry>> terrainsByDimension = new ConcurrentHashMap<>();
 
     private PhysicsManager() {
     }
@@ -104,24 +107,31 @@ public final class PhysicsManager {
             return null;
         }
 
-        // まだ地面がなければ、ブロックの下面に無限平面の地面を作る
-        if (!groundCreated) {
-            physicsWorld.createGround(pos.getY() - 1.0f);
-            groundCreated = true;
-            LOGGER.info("[Iron Star Armada] Created physics ground plane at y={}", pos.getY() - 1.0);
+        // 周囲の実際の地形を静的ボディとして取り込み、
+        // ブロックが地形に乗る／ぶつかって止まるようにする
+        int terrainId = TerrainCollider.build(physicsWorld, level, pos);
+        if (terrainId >= 0) {
+            terrainsByDimension
+                    .computeIfAbsent(key(level), k -> new ArrayList<>())
+                    .add(new TerrainEntry(terrainId, pos.immutable()));
         }
 
         PhysicalBlock physicalBlock = PhysicalBlock.spawn(physicsWorld, pos, up, visualFacing);
 
         PhysicsBlockEntity entity = PhysicsBlockEntity.create(
                 ModRegistry.PHYSICS_BLOCK_ENTITY.get(), level, physicalBlock, visualFacing);
+
+        // create() は setPos しないので、スポーン前に初期位置を入れる
+        Vec3 spawn = physicalBlock.position();
+        entity.moveTo(spawn.x, spawn.y, spawn.z, 0.0f, 0.0f);
         level.addFreshEntity(entity);
 
         blocksByDimension
                 .computeIfAbsent(key(level), k -> new ArrayList<>())
                 .add(new Tracked(physicalBlock, entity));
 
-        LOGGER.info("[Iron Star Armada] Physics block spawned at {}, up={}", pos, up);
+        LOGGER.info("[Iron Star Armada] Physics block spawned at {}, up={}, facing={}",
+                pos, up, visualFacing);
         return physicalBlock;
     }
 
@@ -204,9 +214,45 @@ public final class PhysicsManager {
                 for (Tracked tracked : dead) {
                     physicsWorld.system().getBodyInterface().destroyBody(tracked.block.bodyId());
                 }
+                // その地点の物理ブロックが全部消えたら地形コライダーも破棄する
+                releaseUnusedTerrains(level, list);
             }
         } catch (Throwable t) {
             LOGGER.error("[Iron Star Armada] Physics tick failed", t);
+        }
+    }
+
+    /**
+     * 使われなくなった地形コライダーを破棄する。
+     *
+     * <p>コライダーは生成元ブロックの近く (半径 16) の物理ブロックのために作られる。
+     * その範囲に物理ブロックが 1 つも無くなったら、もう不要なので解放する。</p>
+     */
+    private void releaseUnusedTerrains(ServerLevel level, List<Tracked> alive) {
+        List<TerrainEntry> terrains = terrainsByDimension.get(key(level));
+        if (terrains == null || terrains.isEmpty()) {
+            return;
+        }
+        List<TerrainEntry> unused = new ArrayList<>();
+        for (TerrainEntry terrain : terrains) {
+            boolean needed = false;
+            for (Tracked tracked : alive) {
+                BlockPos p = tracked.block.originPos();
+                if (p.distSqr(terrain.origin()) <= 16.0 * 16.0) {
+                    needed = true;
+                    break;
+                }
+            }
+            if (!needed) {
+                unused.add(terrain);
+            }
+        }
+        if (!unused.isEmpty()) {
+            terrains.removeAll(unused);
+            for (TerrainEntry terrain : unused) {
+                physicsWorld.system().getBodyInterface().destroyBody(terrain.bodyId());
+            }
+            LOGGER.info("[Iron Star Armada] Released {} unused terrain collider(s)", unused.size());
         }
     }
 
@@ -249,5 +295,9 @@ public final class PhysicsManager {
 
     /** 物理ブロックと、それに対応するエンティティ。 */
     private record Tracked(PhysicalBlock block, PhysicsBlockEntity entity) {
+    }
+
+    /** 地形コライダーと、その生成元のブロック位置。 */
+    private record TerrainEntry(int bodyId, BlockPos origin) {
     }
 }

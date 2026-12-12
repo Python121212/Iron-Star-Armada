@@ -1,5 +1,6 @@
 package com.ironstar.armada.client;
 
+import com.ironstar.armada.block.PhysicsAssemblerBlock;
 import com.ironstar.armada.entity.PhysicsBlockEntity;
 import com.ironstar.armada.registry.ModRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -36,19 +37,16 @@ public class PhysicsBlockRenderer extends EntityRenderer<PhysicsBlockEntity> {
     public void render(PhysicsBlockEntity entity, float entityYaw, float partialTick,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         BlockState state = assemblerState(entity);
-
         double[] q = entity.getSyncedRotation();
 
         poseStack.pushPose();
 
-        // ブロックモデルは (0,0,0)-(1,1,1) のローカル座標。
-        // ブロックの中心をエンティティ位置に合わせる。
+        // ブロックモデルは (0,0,0)-(1,1,1) のローカル座標で、
+        // エンティティの原点はブロックの中心。
+        // 中心を原点に合わせて回転させてから、元の位置へ戻す。
         poseStack.translate(-0.5, -0.5, -0.5);
-
-        // 回転はブロック中心を軸に適用する
-        poseStack.translate(0.5, 0.5, 0.5);
         applyQuaternion(poseStack, q);
-        poseStack.translate(-0.5, -0.5, -0.5);
+        poseStack.translate(0.5, 0.5, 0.5);
 
         blockRenderer.renderSingleBlock(state, poseStack, buffer, packedLight,
                 OverlayTexture.NO_OVERLAY);
@@ -62,8 +60,8 @@ public class PhysicsBlockRenderer extends EntityRenderer<PhysicsBlockEntity> {
     private static BlockState assemblerState(PhysicsBlockEntity entity) {
         BlockState base = ModRegistry.PHYSICS_ASSEMBLER.get().defaultBlockState();
         Direction facing = entity.getFacing();
-        if (base.hasProperty(com.ironstar.armada.block.PhysicsAssemblerBlock.FACING)) {
-            return base.setValue(com.ironstar.armada.block.PhysicsAssemblerBlock.FACING, facing);
+        if (base.hasProperty(PhysicsAssemblerBlock.FACING)) {
+            return base.setValue(PhysicsAssemblerBlock.FACING, facing);
         }
         return base;
     }
