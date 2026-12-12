@@ -43,6 +43,9 @@ public final class PhysicsManager {
     private ArmadaPhysicsWorld physicsWorld;
     private boolean initialized = false;
 
+    /** 地面を作成済みか（今は 1 つの平面のみ）。 */
+    private boolean groundCreated = false;
+
     private PhysicsManager() {
     }
 
@@ -88,6 +91,13 @@ public final class PhysicsManager {
     public PhysicalBlock addBlock(ServerLevel level, BlockPos pos, Direction up) {
         if (!isAvailable()) {
             return null;
+        }
+
+        // まだ地面がなければ、ブロックの下面に無限平面の地面を作る
+        if (!groundCreated) {
+            physicsWorld.createGround(pos.getY() - 1.0f);
+            groundCreated = true;
+            LOGGER.info("[Iron Star Armada] Created physics ground plane at y={}", pos.getY() - 1.0);
         }
 
         PhysicalBlock physicalBlock = PhysicalBlock.spawn(physicsWorld, pos, up);
@@ -140,7 +150,15 @@ public final class PhysicsManager {
         return true;
     }
 
-    /** サーバー tick ごとに呼ぶ。 */
+    /**
+     * サーバー tick ごとに呼ぶ。
+     *
+     * <ol>
+     *   <li>物理ワールドを 1 step 進める</li>
+     *   <li>各物理ブロックの位置・回転をエンティティへ push する</li>
+     *   <li>消えたエンティティのボディを後片付けする</li>
+     * </ol>
+     */
     public void tick(ServerLevel level) {
         if (!isAvailable()) {
             return;
@@ -153,15 +171,29 @@ public final class PhysicsManager {
                 return;
             }
 
-            // エンティティが消えていたら物理ブロックも削除する
-            list.removeIf(tracked -> {
+            // 1) 状態をエンティティへ反映（リストは変更しない）
+            for (Tracked tracked : list) {
                 if (tracked.entity.isRemoved()) {
-                    physicsWorld.system().getBodyInterface()
-                            .destroyBody(tracked.block.bodyId());
-                    return true;
+                    continue;
                 }
-                return false;
-            });
+                Vec3 p = tracked.block.position();
+                tracked.entity.applyServerState(p.x, p.y, p.z,
+                        tracked.block.rotationQuaternion());
+            }
+
+            // 2) 消えたエンティティの後片付け（別パス）
+            List<Tracked> dead = new ArrayList<>();
+            for (Tracked tracked : list) {
+                if (tracked.entity.isRemoved()) {
+                    dead.add(tracked);
+                }
+            }
+            if (!dead.isEmpty()) {
+                list.removeAll(dead);
+                for (Tracked tracked : dead) {
+                    physicsWorld.system().getBodyInterface().destroyBody(tracked.block.bodyId());
+                }
+            }
         } catch (Throwable t) {
             LOGGER.error("[Iron Star Armada] Physics tick failed", t);
         }
