@@ -1,30 +1,36 @@
-### java
-openjdk version "17.0.21.1" 2026-11-17
-OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
-OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
-
 ### build/libs
-ls: cannot access 'build/libs': No such file or directory
+build/libs:
+total 6772
+drwxr-xr-x  2 runner runner    4096 Dec 12 04:31 .
+drwxr-xr-x 17 runner runner    4096 Dec 12 04:31 ..
+-rw-r--r--  1 runner runner 6926215 Dec 12 04:31 ironstararmada-0.2.0.jar
 
-### log (errors first)
-57:FAILURE: Build failed with an exception.
-62:* What went wrong:
-64:> Could not resolve all files for configuration ':joltNatives'.
-65:   > Could not find jolt-jni-Linux64-5.1.0-ReleaseSp.so (com.github.stephengold:jolt-jni-Linux64:5.1.0).
-68:   > Could not find jolt-jni-Linux_ARM64-5.1.0-ReleaseSp.so (com.github.stephengold:jolt-jni-Linux_ARM64:5.1.0).
-71:   > Could not find jolt-jni-Windows64-5.1.0-ReleaseSp.dll (com.github.stephengold:jolt-jni-Windows64:5.1.0).
-74:   > Could not find jolt-jni-MacOSX64-5.1.0-ReleaseSp.dylib (com.github.stephengold:jolt-jni-MacOSX64:5.1.0).
-77:   > Could not find jolt-jni-MacOSX_ARM64-5.1.0-ReleaseSp.dylib (com.github.stephengold:jolt-jni-MacOSX_ARM64:5.1.0).
-87:BUILD FAILED in 1m 20s
+### natives
+build/natives:
+total 18736
+drwxr-xr-x  2 runner runner    4096 Dec 12 04:31 .
+drwxr-xr-x 17 runner runner    4096 Dec 12 04:31 ..
+-rw-r--r--  1 runner runner 4448648 Dec 12 04:31 joltjni-linux-arm64.so
+-rw-r--r--  1 runner runner 3973944 Dec 12 04:31 joltjni-linux-x64.so
+-rw-r--r--  1 runner runner 3440992 Dec 12 04:31 joltjni-macos-arm64.dylib
+-rw-r--r--  1 runner runner 3611384 Dec 12 04:31 joltjni-macos-x64.dylib
+-rw-r--r--  1 runner runner 3689472 Dec 12 04:31 joltjni-windows-x64.dll
 
-### log tail
-Downloading https://services.gradle.org/distributions/gradle-8.8-bin.zip
-.............10%.............20%.............30%.............40%.............50%.............60%..............70%.............80%.............90%.............100%
+### errors
+56:[jolt] contents of jolt-jni-Linux64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, linux/x86-64/com/github/stephengold/libjoltjni.so
+57:[jolt] extracted linux/x86-64/com/github/stephengold/libjoltjni.so -> joltjni-linux-x64.so
+58:[jolt] contents of jolt-jni-Linux_ARM64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, linux/aarch64/com/github/stephengold/libjoltjni.so
+59:[jolt] extracted linux/aarch64/com/github/stephengold/libjoltjni.so -> joltjni-linux-arm64.so
+60:[jolt] contents of jolt-jni-Windows64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, windows/x86-64/com/github/stephengold/joltjni.dll
+61:[jolt] extracted windows/x86-64/com/github/stephengold/joltjni.dll -> joltjni-windows-x64.dll
+62:[jolt] contents of jolt-jni-MacOSX64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, osx/x86-64/com/github/stephengold/libjoltjni.dylib
+63:[jolt] extracted osx/x86-64/com/github/stephengold/libjoltjni.dylib -> joltjni-macos-x64.dylib
+64:[jolt] contents of jolt-jni-MacOSX_ARM64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, osx/aarch64/com/github/stephengold/libjoltjni.dylib
+65:[jolt] extracted osx/aarch64/com/github/stephengold/libjoltjni.dylib -> joltjni-macos-arm64.dylib
+66:[jolt] natives in build/natives: [joltjni-windows-x64.dll, joltjni-linux-arm64.so, joltjni-macos-arm64.dylib, joltjni-linux-x64.so, joltjni-macos-x64.dylib]
+85:BUILD SUCCESSFUL in 1m 37s
 
-Welcome to Gradle 8.8!
-
-Here are the highlights of this release:
- - Running Gradle on Java 22
+### tail
  - Configurable Gradle daemon JVM
  - Improved IDE performance for large projects
 
@@ -53,14 +59,14 @@ Executing steps
  > Running 'listLibraries'
  > Running 'rename'
 Stopping at requested step: /home/runner/.gradle/caches/forge_gradle/mcp_repo/de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/joined/rename/output.jar
-[04:27:21] [main/INFO]: Writing debug log file accesstransform.log
-[04:27:21] [main/INFO]: Access Transformer processor running version 8.2.14
-[04:27:21] [main/INFO]: Command line arguments [--inJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-injected.jar, --outJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar, --logFile, accesstransform.log, --atFile, /home/runner/work/Iron-Star-Armada/Iron-Star-Armada/build/_atJar_4/parent_at.cfg]
-[04:27:21] [main/INFO]: Reading from /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-injected.jar
-[04:27:21] [main/INFO]: Writing to /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar
-[04:27:21] [main/INFO]: Transformer file /home/runner/work/Iron-Star-Armada/Iron-Star-Armada/build/_atJar_4/parent_at.cfg
-[04:27:21] [main/WARN]: Found existing output jar /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar, overwriting
-[04:27:23] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar
+[04:31:28] [main/INFO]: Writing debug log file accesstransform.log
+[04:31:28] [main/INFO]: Access Transformer processor running version 8.2.14
+[04:31:28] [main/INFO]: Command line arguments [--inJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-injected.jar, --outJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar, --logFile, accesstransform.log, --atFile, /home/runner/work/Iron-Star-Armada/Iron-Star-Armada/build/_atJar_4/parent_at.cfg]
+[04:31:28] [main/INFO]: Reading from /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-injected.jar
+[04:31:28] [main/INFO]: Writing to /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar
+[04:31:28] [main/INFO]: Transformer file /home/runner/work/Iron-Star-Armada/Iron-Star-Armada/build/_atJar_4/parent_at.cfg
+[04:31:28] [main/WARN]: Found existing output jar /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar, overwriting
+[04:31:31] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar
 Creating SRG -> MCP TSRG
 /home/runner/work/Iron-Star-Armada/Iron-Star-Armada/src/main/java/com/ironstar/armada/IronStarArmada.java:49: warning: [removal] get() in FMLJavaModLoadingContext has been deprecated and marked for removal
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -72,37 +78,36 @@ Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 2 warnings
 
-> Task :prepareJoltNatives FAILED
+> Task :prepareJoltNatives
+[jolt] contents of jolt-jni-Linux64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, linux/x86-64/com/github/stephengold/libjoltjni.so
+[jolt] extracted linux/x86-64/com/github/stephengold/libjoltjni.so -> joltjni-linux-x64.so
+[jolt] contents of jolt-jni-Linux_ARM64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, linux/aarch64/com/github/stephengold/libjoltjni.so
+[jolt] extracted linux/aarch64/com/github/stephengold/libjoltjni.so -> joltjni-linux-arm64.so
+[jolt] contents of jolt-jni-Windows64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, windows/x86-64/com/github/stephengold/joltjni.dll
+[jolt] extracted windows/x86-64/com/github/stephengold/joltjni.dll -> joltjni-windows-x64.dll
+[jolt] contents of jolt-jni-MacOSX64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, osx/x86-64/com/github/stephengold/libjoltjni.dylib
+[jolt] extracted osx/x86-64/com/github/stephengold/libjoltjni.dylib -> joltjni-macos-x64.dylib
+[jolt] contents of jolt-jni-MacOSX_ARM64-5.1.0-ReleaseSp.jar: META-INF/, META-INF/MANIFEST.MF, osx/aarch64/com/github/stephengold/libjoltjni.dylib
+[jolt] extracted osx/aarch64/com/github/stephengold/libjoltjni.dylib -> joltjni-macos-arm64.dylib
+[jolt] natives in build/natives: [joltjni-windows-x64.dll, joltjni-linux-arm64.so, joltjni-macos-arm64.dylib, joltjni-linux-x64.so, joltjni-macos-x64.dylib]
 
-FAILURE: Build failed with an exception.
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :downloadMcpConfig
+> Task :extractSrg
+> Task :createMcpToSrg
+> Task :reobfJar
+> Task :jarJar SKIPPED
+> Task :reobfJarJar SKIPPED
+> Task :assemble
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :build
 
-* Where:
-Build file '/home/runner/work/Iron-Star-Armada/Iron-Star-Armada/build.gradle' line: 150
-
-* What went wrong:
-Execution failed for task ':prepareJoltNatives'.
-> Could not resolve all files for configuration ':joltNatives'.
-   > Could not find jolt-jni-Linux64-5.1.0-ReleaseSp.so (com.github.stephengold:jolt-jni-Linux64:5.1.0).
-     Searched in the following locations:
-         https://repo.maven.apache.org/maven2/com/github/stephengold/jolt-jni-Linux64/5.1.0/jolt-jni-Linux64-5.1.0-ReleaseSp.so
-   > Could not find jolt-jni-Linux_ARM64-5.1.0-ReleaseSp.so (com.github.stephengold:jolt-jni-Linux_ARM64:5.1.0).
-     Searched in the following locations:
-         https://repo.maven.apache.org/maven2/com/github/stephengold/jolt-jni-Linux_ARM64/5.1.0/jolt-jni-Linux_ARM64-5.1.0-ReleaseSp.so
-   > Could not find jolt-jni-Windows64-5.1.0-ReleaseSp.dll (com.github.stephengold:jolt-jni-Windows64:5.1.0).
-     Searched in the following locations:
-         https://repo.maven.apache.org/maven2/com/github/stephengold/jolt-jni-Windows64/5.1.0/jolt-jni-Windows64-5.1.0-ReleaseSp.dll
-   > Could not find jolt-jni-MacOSX64-5.1.0-ReleaseSp.dylib (com.github.stephengold:jolt-jni-MacOSX64:5.1.0).
-     Searched in the following locations:
-         https://repo.maven.apache.org/maven2/com/github/stephengold/jolt-jni-MacOSX64/5.1.0/jolt-jni-MacOSX64-5.1.0-ReleaseSp.dylib
-   > Could not find jolt-jni-MacOSX_ARM64-5.1.0-ReleaseSp.dylib (com.github.stephengold:jolt-jni-MacOSX_ARM64:5.1.0).
-     Searched in the following locations:
-         https://repo.maven.apache.org/maven2/com/github/stephengold/jolt-jni-MacOSX_ARM64/5.1.0/jolt-jni-MacOSX_ARM64-5.1.0-ReleaseSp.dylib
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 1m 20s
-2 actionable tasks: 2 executed
+BUILD SUCCESSFUL in 1m 37s
+8 actionable tasks: 8 executed
+EXIT=0
