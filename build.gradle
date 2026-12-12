@@ -104,6 +104,42 @@ dependencies {
     joltNatives "com.github.stephengold:jolt-jni-MacOSX_ARM64:${jolt_jni_version}:ReleaseSp@jar"
 }
 
+// ---------------------------------------------------------------------------
+// Jolt JNI の Java クラスを jar に同梱する。
+//
+// Forge の mod jar は依存ライブラリを自動では含めないため、
+// jolt-jni のクラス（com.github.stephengold.joltjni.*）を
+// 自前の jar に展開して含める必要がある。
+// これを忘れると起動時に NoClassDefFoundError / RuntimeException(null) になる。
+// ---------------------------------------------------------------------------
+def joltJavaJar = configurations.detachedConfiguration(
+        dependencies.create("com.github.stephengold:jolt-jni-Linux64:${jolt_jni_version}") {
+            transitive = false
+        })
+joltJavaJar.setTransitive(false)
+
+tasks.register('joltJavaClasses') {
+    inputs.files(joltJavaJar)
+    def outDir = layout.buildDirectory.dir('jolt-java')
+    outputs.dir(outDir)
+    doLast {
+        def dest = outDir.get().asFile
+        delete(dest)
+        dest.mkdirs()
+        joltJavaJar.files.each { f ->
+            logger.lifecycle("[jolt] embedding java classes from " + f.name)
+            copy {
+                from(zipTree(f))
+                into(dest)
+                exclude 'META-INF/MANIFEST.MF'
+                exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA'
+                exclude 'module-info.class'
+            }
+        }
+        logger.lifecycle("[jolt] embedded " + fileTree(dest).files.size() + " files")
+    }
+}
+
 // ネイティブライブラリを jar 内の natives/ にコピーする。
 // ファイル名は jolt-jni-<platform>-<version>-ReleaseSp.<ext> のような形になるので、
 // ローダー側で OS/アーキテクチャを判定して適切な 1 つを選ぶ。
@@ -215,6 +251,12 @@ tasks.named('jar', Jar).configure {
                 'Implementation-Vendor'   : mod_authors,
                 'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
+    }
+
+    // Jolt JNI の Java クラスを同梱する
+    dependsOn 'joltJavaClasses'
+    from(layout.buildDirectory.dir('jolt-java')) {
+        exclude 'META-INF/**'
     }
 
     finalizedBy 'reobfJar'
