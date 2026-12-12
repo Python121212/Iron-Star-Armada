@@ -54,12 +54,36 @@ jobs:
       # jar が正しく作られているか（Mod クラスとメタデータが入っているか）を検証する
       - name: Verify jar contents
         run: |
-          JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)
-          echo "JAR=$JAR"
-          echo "size=$(stat -c%s "$JAR")"
-          echo "--- build/libs ---"
-          ls -la build/libs
-          unzip -l "$JAR" | head -60
+          python3 - <<'EOF'
+          import glob, zipfile, sys
+          jars = [p for p in glob.glob("build/libs/*.jar") if "-sources" not in p]
+          if not jars:
+              print("No jar found in build/libs")
+              print("build/libs:", glob.glob("build/libs/*"))
+              sys.exit(1)
+          jar = jars[0]
+          print("JAR:", jar, "size:", __import__("os").path.getsize(jar))
+          with zipfile.ZipFile(jar) as z:
+              names = z.namelist()
+          for n in names[:80]:
+              print(" ", n)
+          print("total entries:", len(names))
+          checks = {
+              "META-INF/mods.toml": False,
+              "com/ironstar/armada/IronStarArmada.class": False,
+          }
+          for n in names:
+              if n in checks:
+                  checks[n] = True
+          missing = [k for k, v in checks.items() if not v]
+          if missing:
+              print("MISSING:", missing)
+              sys.exit(1)
+          natives = [n for n in names if n.startswith("natives/")]
+          print("native libs bundled:", natives)
+          if not natives:
+              print("WARNING: no natives bundled")
+          EOF
 
       - name: Upload jar as workflow artifact
         uses: actions/upload-artifact@v4
