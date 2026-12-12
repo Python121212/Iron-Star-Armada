@@ -1,0 +1,26 @@
+### jar: build/libs/ironstararmada-0.2.0.jar
+
+### jolt java classes present?
+0
+0
+
+### top-level packages
+assets/
+com/
+data/
+natives/
+
+### natives
+        0  1970-01-11 22:58   natives/
+  4448648  2026-12-12 04:48   natives/joltjni-linux-arm64.so
+  3973944  2026-12-12 04:48   natives/joltjni-linux-x64.so
+  3440992  2026-12-12 04:48   natives/joltjni-macos-arm64.dylib
+  3611384  2026-12-12 04:48   natives/joltjni-macos-x64.dylib
+  3689472  2026-12-12 04:48   natives/joltjni-windows-x64.dll
+
+### sample jolt entries
+  4448648  2026-12-12 04:48   natives/joltjni-linux-arm64.so
+  3973944  2026-12-12 04:48   natives/joltjni-linux-x64.so
+  3440992  2026-12-12 04:48   natives/joltjni-macos-arm64.dylib
+  3611384  2026-12-12 04:48   natives/joltjni-macos-x64.dylib
+  3689472  2026-12-12 04:48   natives/joltjni-windows-x64.dll
