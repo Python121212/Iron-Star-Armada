@@ -13,7 +13,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Build and inspect (post-reobf)
+      - name: Build
         continue-on-error: true
         run: |
           ./gradlew build --no-daemon --console=plain > build.log 2>&1
@@ -21,14 +21,8 @@ jobs:
           JAR=$(ls build/libs/*.jar 2>/dev/null | head -1)
           {
             echo "### jar: $JAR size=$(stat -c%s "$JAR" 2>/dev/null)"
-            echo "### jolt java classes after reobf:"
-            unzip -l "$JAR" 2>/dev/null | grep -c "com/github/stephengold/joltjni"
-            echo "### our mod classes:"
-            unzip -l "$JAR" 2>/dev/null | grep "com/ironstar" | head
-            echo "### natives:"
-            unzip -l "$JAR" 2>/dev/null | grep -c "natives/"
-            echo "### reobf task ran?"
-            grep -E "Task :reobfJar|Task :jar|Task :joltJavaClasses" build.log | head
+            echo "### jolt classes: $(unzip -l "$JAR" 2>/dev/null | grep -c 'com/github/stephengold/joltjni')"
+            echo "### natives: $(unzip -l "$JAR" 2>/dev/null | grep -c 'natives/joltjni')"
             echo "### errors:"
             grep -nE "error:|FAILURE|BUILD " build.log | head -20
           } >> ci-report.txt 2>&1

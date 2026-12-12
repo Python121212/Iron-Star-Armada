@@ -105,7 +105,7 @@ public class PhysicsAssemblerBlock extends Block {
             serverLevel.removeBlock(pos, false);
             // 少しだけ力を与えて「浮き上がってから落ちる」動きにする
             // （物理化直後に地面にめり込まないよう微小な上向きインパルス）
-            physicalBlock.body().addImpulse(new com.github.stephengold.joltjni.Vec3(0f, 0.5f, 0f));
+            physicalBlock.applyImpulse(0.0, 0.5, 0.0);
         }
         return InteractionResult.CONSUME;
     }
