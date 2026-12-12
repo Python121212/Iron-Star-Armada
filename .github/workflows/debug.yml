@@ -1,33 +1,42 @@
 name: Debug Build
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   debug:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: arena/e8b62b49-iron-star-armada
+          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Environment
-        run: |
-          java -version
-          echo "---"
-          ./gradlew --version || true
       - name: Build
         continue-on-error: true
         run: |
-          set -x
-          ./gradlew build --no-daemon --console=plain 2>&1 | tee build.log
-          echo "PIPE_EXIT=${PIPESTATUS[0]}"
-      - name: Results
+          ./gradlew build --no-daemon --console=plain > build.log 2>&1
+          echo "EXIT=$?" >> build.log
+      - name: Write report and push
         if: always()
         run: |
-          echo "=== build/libs ==="
-          ls -laR build/libs 2>&1 || true
-          echo "=== build.log size ==="
-          wc -c build.log
-          echo "=== ERROR LINES ==="
-          grep -nE "error:|FAILURE|What went wrong|Caused by|Could not|Exception" build.log | head -40
-          echo "=== TAIL ==="
-          tail -60 build.log
+          {
+            echo "### java"
+            java -version 2>&1
+            echo
+            echo "### build/libs"
+            ls -laR build/libs 2>&1 || true
+            echo
+            echo "### log (errors first)"
+            grep -nE "error:|FAILURE|What went wrong|Caused by|Could not|Exception|BUILD" build.log | head -60 || true
+            echo
+            echo "### log tail"
+            tail -120 build.log || true
+          } > ci-report.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f ci-report.txt
+          git commit -m "ci: build report [skip ci]" || true
+          git push origin HEAD:arena/e8b62b49-iron-star-armada || true
