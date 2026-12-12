@@ -7,9 +7,11 @@ OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sha
 ls: cannot access 'build/libs': No such file or directory
 
 ### log (errors first)
-19:FAILURE: Build failed with an exception.
-24:* What went wrong:
-34:BUILD FAILED in 38s
+45:/home/runner/work/Iron-Star-Armada/Iron-Star-Armada/src/main/java/com/ironstar/armada/entity/PhysicsBlockEntity.java:135: error: getAddEntityPacket() in PhysicsBlockEntity cannot override getAddEntityPacket() in Entity
+49:/home/runner/work/Iron-Star-Armada/Iron-Star-Armada/src/main/java/com/ironstar/armada/entity/PhysicsBlockEntity.java:134: error: method does not override or implement a method from a supertype
+65:FAILURE: Build failed with an exception.
+67:* What went wrong:
+75:BUILD FAILED in 1m 13s
 
 ### log tail
 Downloading https://services.gradle.org/distributions/gradle-8.8-bin.zip
@@ -30,19 +32,61 @@ Daemon will be stopped at the end of the build
 > Configure project :
 Java: 17.0.21.1, JVM: 17.0.21.1+2 (Eclipse Adoptium), Arch: amd64
 
+> Task :compileJava
+Setting up MCP environment
+Initializing steps
+Executing steps
+ > Running 'downloadManifest'
+ > Running 'downloadJson'
+ > Running 'downloadClient'
+ > Running 'downloadServer'
+ > Running 'extractServer'
+ > Running 'downloadClientMappings'
+ > Running 'mergeMappings'
+ > Running 'stripClient'
+ > Running 'stripServer'
+ > Running 'merge'
+ > Running 'listLibraries'
+ > Running 'rename'
+Stopping at requested step: /home/runner/.gradle/caches/forge_gradle/mcp_repo/de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/joined/rename/output.jar
+[04:25:07] [main/INFO]: Writing debug log file accesstransform.log
+[04:25:07] [main/INFO]: Access Transformer processor running version 8.2.14
+[04:25:07] [main/INFO]: Command line arguments [--inJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-injected.jar, --outJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar, --logFile, accesstransform.log, --atFile, /home/runner/work/Iron-Star-Armada/Iron-Star-Armada/build/_atJar_4/parent_at.cfg]
+[04:25:07] [main/INFO]: Reading from /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-injected.jar
+[04:25:07] [main/INFO]: Writing to /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar
+[04:25:07] [main/INFO]: Transformer file /home/runner/work/Iron-Star-Armada/Iron-Star-Armada/build/_atJar_4/parent_at.cfg
+[04:25:07] [main/WARN]: Found existing output jar /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar, overwriting
+[04:25:10] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar
+Creating SRG -> MCP TSRG
+/home/runner/work/Iron-Star-Armada/Iron-Star-Armada/src/main/java/com/ironstar/armada/entity/PhysicsBlockEntity.java:135: error: getAddEntityPacket() in PhysicsBlockEntity cannot override getAddEntityPacket() in Entity
+    public Packet<?> getAddEntityPacket() {
+                     ^
+  return type Packet<?> is not compatible with Packet<ClientGamePacketListener>
+/home/runner/work/Iron-Star-Armada/Iron-Star-Armada/src/main/java/com/ironstar/armada/entity/PhysicsBlockEntity.java:134: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Iron-Star-Armada/Iron-Star-Armada/src/main/java/com/ironstar/armada/IronStarArmada.java:49: warning: [removal] get() in FMLJavaModLoadingContext has been deprecated and marked for removal
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+                                                   ^
+/home/runner/work/Iron-Star-Armada/Iron-Star-Armada/src/main/java/com/ironstar/armada/client/PhysicsBlockRenderer.java:25: warning: [removal] ResourceLocation(String) in ResourceLocation has been deprecated and marked for removal
+            new ResourceLocation("textures/misc/white.png");
+            ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+2 errors
+2 warnings
+
+> Task :compileJava FAILED
+
 FAILURE: Build failed with an exception.
 
-* Where:
-Build file '/home/runner/work/Iron-Star-Armada/Iron-Star-Armada/build.gradle' line: 106
-
 * What went wrong:
-A problem occurred evaluating root project 'Iron-Star-Armada'.
-> Adding a Configuration as a dependency is no longer allowed as of Gradle 8.0.
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler error output for details.
 
 * Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
+> Run with --info option to get more log output.
 > Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
 
-BUILD FAILED in 38s
+BUILD FAILED in 1m 13s
+1 actionable task: 1 executed
