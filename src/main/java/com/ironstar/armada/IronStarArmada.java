@@ -80,8 +80,8 @@ public class IronStarArmada {
         if (server == null) {
             return;
         }
-        var level = server.overworld();
-        if (level != null) {
+        // 全ディメンションの物理ブロックを更新する
+        for (var level : server.getAllLevels()) {
             PhysicsManager.get().tick(level);
         }
     }

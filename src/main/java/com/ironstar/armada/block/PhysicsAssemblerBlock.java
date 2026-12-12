@@ -100,12 +100,18 @@ public class PhysicsAssemblerBlock extends Block {
             return InteractionResult.PASS;
         }
         Direction facing = state.getValue(FACING);
+
+        // 先にブロックを消してから物理化する（クライアント側の表示が
+        // 「ブロック → エンティティ」の順で切り替わるようにする）
+        serverLevel.removeBlock(pos, false);
+
         PhysicalBlock physicalBlock = PhysicsManager.get().addBlock(serverLevel, pos, facing);
         if (physicalBlock != null) {
-            serverLevel.removeBlock(pos, false);
-            // 少しだけ力を与えて「浮き上がってから落ちる」動きにする
-            // （物理化直後に地面にめり込まないよう微小な上向きインパルス）
-            physicalBlock.applyImpulse(0.0, 0.5, 0.0);
+            // 少しだけ上向きの力を与えて「浮き上がってから落ちる」動きにする
+            physicalBlock.applyImpulse(0.0, 0.3, 0.0);
+        } else {
+            // 物理が使えない環境ではブロックを戻す
+            serverLevel.setBlockAndUpdate(pos, state);
         }
         return InteractionResult.CONSUME;
     }

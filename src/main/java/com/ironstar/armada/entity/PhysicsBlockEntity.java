@@ -14,18 +14,18 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 物理化されたブロックを表示するエンティティ。
  *
- * <p>サーバー側では毎 tick {@link PhysicalBlock} の位置・回転を読み取って
- * 自分の位置と向きに反映する。クライアント側ではその位置にブロックを描画する。</p>
+ * <p>サーバー側では {@link #applyServerState(double, double, double, double[])} で
+ * 物理位置・回転を受け取り、クライアントへ同期する。
+ * クライアント側ではその位置にブロックを描画する。</p>
  *
  * <p><b>重要:</b> このクラスは Jolt の型（{@code com.github.stephengold.joltjni.*}）を
- * 一切参照してはいけない。エンティティはクライアント側でも生成・tick されるため、
- * ここで Jolt の型に触れると、ネイティブが初期化されていない環境で
- * クラス解決に失敗して起動時例外になる。Jolt とのやり取りは
- * {@link PhysicalBlock} のメソッド越しに行い、必要な値は double 配列で受け取る。</p>
+ * 一切参照してはいけない。また、このクラス自身の {@link #tick()} で
+ * 物理状態を読みに行ってもいけない（サーバー tick と競合するため）。
+ * 物理状態は {@code PhysicsManager.tick()} からのみ書き込まれる。</p>
  */
 public class PhysicsBlockEntity extends Entity {
 
-    /** 表示するブロックの種類。数値はクライアントと同期される。 */
+    /** 表示するブロックの種類。 */
     public static final EntityDataAccessor<Integer> DATA_KIND =
             SynchedEntityData.defineId(PhysicsBlockEntity.class, EntityDataSerializers.INT);
 
@@ -39,23 +39,30 @@ public class PhysicsBlockEntity extends Entity {
     /** サーバー側で紐づく物理ブロック。クライアントでは null。 */
     private PhysicalBlock physicalBlock;
 
+    /**
+     * クライアント側の回転（Jolt のクォータニオンを [x,y,z,w] で持つ）。
+     * サーバーから同期される。
+     */
+    private double[] syncedRotation = new double[]{0.0, 0.0, 0.0, 1.0};
+
     public PhysicsBlockEntity(EntityType<?> type, Level level) {
         super(type, level);
         this.noCulling = true;
     }
 
+    /**
+     * 新しい物理ブロック用のエンティティを作る（サーバー側でのみ呼ばれる）。
+     */
     public static PhysicsBlockEntity create(EntityType<PhysicsBlockEntity> type, Level level,
                                             PhysicalBlock physicalBlock, Direction up) {
         PhysicsBlockEntity entity = new PhysicsBlockEntity(type, level);
         entity.physicalBlock = physicalBlock;
         entity.entityData.set(DATA_KIND, KIND_ASSEMBLER);
         entity.entityData.set(DATA_FACING, up.get3DDataValue());
-
-        Vec3 p = physicalBlock.position();
-        entity.setPos(p.x, p.y, p.z);
         return entity;
     }
 
+    /** 紐づく物理ブロック（サーバー側のみ）。 */
     public PhysicalBlock getPhysicalBlock() {
         return physicalBlock;
     }
@@ -68,29 +75,29 @@ public class PhysicsBlockEntity extends Entity {
         return Direction.from3DDataValue(entityData.get(DATA_FACING));
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (!level().isClientSide && physicalBlock != null) {
-            // 物理的な位置をエンティティ位置へ反映（毎 tick）
-            Vec3 p = physicalBlock.position();
-            setPos(p.x, p.y, p.z);
-
-            // 回転は「上面がどの方向を向いているか」から yaw/pitch を近似する。
-            // Jolt の型を直接触らないよう、double[3] で受け取る。
-            double[] up = physicalBlock.upVector();
-            applyUpVector(up[0], up[1], up[2]);
-        }
+    /** クライアント側の同期回転（[x,y,z,w]）。 */
+    public double[] getSyncedRotation() {
+        return syncedRotation;
     }
 
     /**
-     * ローカル上方向のベクトルから yaw/pitch を近似計算する。
+     * サーバー側からの物理状態の反映。{@code PhysicsManager.tick()} だけが呼ぶ。
+     *
+     * @param x     中心 X
+     * @param y     中心 Y
+     * @param z     中心 Z
+     * @param quat  回転クォータニオン [x,y,z,w]
      */
-    private void applyUpVector(double upX, double upY, double upZ) {
-        double yaw = Math.toDegrees(Math.atan2(upX, upZ));
-        double pitch = Math.toDegrees(Math.asin(Math.max(-1.0, Math.min(1.0, upY))));
-        setYRot((float) yaw);
-        setXRot((float) pitch);
+    public void applyServerState(double x, double y, double z, double[] quat) {
+        setPos(x, y, z);
+        this.syncedRotation = quat;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        // ここでは物理状態を読みに行かない。
+        // （サーバー tick との競合を避けるため、状態は PhysicManager が push する）
     }
 
     @Override
@@ -115,15 +122,6 @@ public class PhysicsBlockEntity extends Entity {
         tag.putInt("Facing", entityData.get(DATA_FACING));
     }
 
-    /**
-     * 物理ブロックはサーバー側の物理状態と結びついているため、
-     * チャンク保存時には復元できない。保存しない（消える）ようにする。
-     */
-    @Override
-    public boolean saveAsPassenger(CompoundTag tag) {
-        return false;
-    }
-
     @Override
     public boolean shouldRenderAtSqrDistance(double distanceSqr) {
         return distanceSqr < 256.0 * 256.0;
@@ -132,5 +130,10 @@ public class PhysicsBlockEntity extends Entity {
     @Override
     public boolean isPickable() {
         return true;
+    }
+
+    /** 描画用の中心位置（エンティティ位置そのもの）。 */
+    public Vec3 center() {
+        return new Vec3(getX(), getY(), getZ());
     }
 }
