@@ -35,20 +35,19 @@ jobs:
           echo "Mod version: $VERSION"
 
       - name: Build with Gradle
-        id: build
-        continue-on-error: true
-        run: ./gradlew build --no-daemon > build.log 2>&1 || true
-        # 失敗しても次のステップでログを出すため continue-on-error
-
-      - name: Show build log
-        run: tail -c 50000 build.log
+        run: ./gradlew build --no-daemon
 
       - name: Verify jar contents
         run: |
-          ls -la build/libs
           JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)
-          echo "JAR=$JAR"
-          unzip -l "$JAR" | head -40 || echo "(unzip unavailable)"
+          echo "JAR=$JAR ($(stat -c%s "$JAR") bytes)"
+          echo "---- natives bundled ----"
+          unzip -l "$JAR" | grep 'natives/' || echo "(no natives)"
+          echo "---- sanity checks ----"
+          unzip -l "$JAR" | grep -q 'META-INF/mods.toml'
+          unzip -l "$JAR" | grep -q 'com/ironstar/armada/IronStarArmada.class'
+          unzip -l "$JAR" | grep -q 'natives/joltjni-linux-x64.so'
+          echo "OK"
 
       - name: Upload jar as workflow artifact
         uses: actions/upload-artifact@v4
