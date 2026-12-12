@@ -27,13 +27,20 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
+      - name: Read mod version
+        id: version
+        run: |
+          VERSION=$(grep -E '^mod_version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Mod version: $VERSION"
+
       - name: Build with Gradle
         run: ./gradlew build --no-daemon
 
       - name: Upload jar as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: iron-star-armada-jar
+          name: iron-star-armada-${{ steps.version.outputs.version }}
           path: build/libs/*.jar
           if-no-files-found: error
 
@@ -42,13 +49,14 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ github.run_number }}
-          name: Iron Star Armada v${{ github.run_number }}
+          tag_name: v${{ steps.version.outputs.version }}
+          name: Iron Star Armada v${{ steps.version.outputs.version }}
           body: |
-            自動ビルドされた Iron Star Armada の jar です。
+            自動ビルドされた Iron Star Armada の jar です。`mods` フォルダにそのまま入れて使えます。
 
             - Minecraft: 1.20.1
             - Forge: 47.4.0
-            - コミット: ${{ github.sha }}
+            - コミット: `${{ github.sha }}`
+            - ビルド番号: #${{ github.run_number }}
           files: build/libs/*.jar
-          generate_release_notes: true
+
