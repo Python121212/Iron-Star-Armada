@@ -35,7 +35,7 @@ jobs:
           echo "Mod version: $VERSION"
 
       - name: Build with Gradle
-        run: ./gradlew build --no-daemon
+        run: ./gradlew build --no-daemon --stacktrace
 
       # jar が正しく作られているか（Mod クラスとメタデータが入っているか）を検証する
       - name: Verify jar contents
