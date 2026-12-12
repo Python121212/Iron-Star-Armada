@@ -8,18 +8,19 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 物理化されたブロック（アセンブラー）を描画する。
  *
- * <p>エンティティの位置にブロックモデルをそのまま描画する。
- * 回転はサーバーから同期されたクォータニオンを使う。</p>
+ * <p>エンティティ位置にブロックモデルを描画し、サーバーから同期された
+ * クォータニオンで回転させる。</p>
  */
 public class PhysicsBlockRenderer extends EntityRenderer<PhysicsBlockEntity> {
 
-    /** shadow 用のダミーテクスチャ（存在しないパスは使わない）。 */
+    /** 影の描画に使うテクスチャ（バニラの既存テクスチャ）。 */
     private static final ResourceLocation TEXTURE =
             new ResourceLocation("minecraft", "textures/block/stone.png");
 
@@ -34,16 +35,17 @@ public class PhysicsBlockRenderer extends EntityRenderer<PhysicsBlockEntity> {
     @Override
     public void render(PhysicsBlockEntity entity, float entityYaw, float partialTick,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        BlockState state = ModRegistry.PHYSICS_ASSEMBLER.get().defaultBlockState();
+        BlockState state = assemblerState(entity);
 
         double[] q = entity.getSyncedRotation();
 
         poseStack.pushPose();
 
-        // ブロックモデルは 0..1 のローカル座標なので、
-        // 中心を原点へ移動 → 回転 → 元へ戻す
+        // ブロックモデルは (0,0,0)-(1,1,1) のローカル座標。
+        // ブロックの中心をエンティティ位置に合わせる。
         poseStack.translate(-0.5, -0.5, -0.5);
 
+        // 回転はブロック中心を軸に適用する
         poseStack.translate(0.5, 0.5, 0.5);
         applyQuaternion(poseStack, q);
         poseStack.translate(-0.5, -0.5, -0.5);
@@ -54,6 +56,16 @@ public class PhysicsBlockRenderer extends EntityRenderer<PhysicsBlockEntity> {
         poseStack.popPose();
 
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
+    }
+
+    /** 見た目の向き（FACING）を反映した BlockState を返す。 */
+    private static BlockState assemblerState(PhysicsBlockEntity entity) {
+        BlockState base = ModRegistry.PHYSICS_ASSEMBLER.get().defaultBlockState();
+        Direction facing = entity.getFacing();
+        if (base.hasProperty(com.ironstar.armada.block.PhysicsAssemblerBlock.FACING)) {
+            return base.setValue(com.ironstar.armada.block.PhysicsAssemblerBlock.FACING, facing);
+        }
+        return base;
     }
 
     /**
@@ -68,7 +80,6 @@ public class PhysicsBlockRenderer extends EntityRenderer<PhysicsBlockEntity> {
         float z = (float) q[2];
         float w = (float) q[3];
 
-        // 正規化（安全のため）
         float len = (float) Math.sqrt(x * x + y * y + z * z + w * w);
         if (len < 1e-6f) {
             return;
