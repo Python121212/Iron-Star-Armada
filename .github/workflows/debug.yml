@@ -9,21 +9,25 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Build
+      - name: Environment
         run: |
-          ./gradlew build --no-daemon 2>&1 | tee build.log
-          echo "EXIT=$?"
-      - name: Show results
+          java -version
+          echo "---"
+          ./gradlew --version || true
+      - name: Build
+        continue-on-error: true
+        run: |
+          set -x
+          ./gradlew build --no-daemon --console=plain 2>&1 | tee build.log
+          echo "PIPE_EXIT=${PIPESTATUS[0]}"
+      - name: Results
         if: always()
         run: |
           echo "=== build/libs ==="
           ls -laR build/libs 2>&1 || true
-          echo "=== last 100 lines of log ==="
-          tail -100 build.log
-      - name: Upload log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: build.log
-          if-no-files-found: warn
+          echo "=== build.log size ==="
+          wc -c build.log
+          echo "=== ERROR LINES ==="
+          grep -nE "error:|FAILURE|What went wrong|Caused by|Could not|Exception" build.log | head -40
+          echo "=== TAIL ==="
+          tail -60 build.log
