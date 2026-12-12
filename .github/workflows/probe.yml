@@ -1,0 +1,25 @@
+name: Probe
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/e8b62b49-iron-star-armada
+      - name: Query Maven Central
+        run: |
+          {
+            for a in jolt-jni-Linux64 jolt-jni-Linux_ARM64 jolt-jni-Windows64 jolt-jni-MacOSX64 jolt-jni-MacOSX_ARM64 jolt-jni; do
+              echo "=== $a ==="
+              curl -s --max-time 20 "https://repo1.maven.org/maven2/com/github/stephengold/$a/5.1.0/" | grep -oE 'href="[^"]+"' | head -40
+              echo
+            done
+          } > probe.txt 2>&1
+          git config user.name bot
+          git config user.email bot@example.com
+          git add -f probe.txt
+          git commit -m "probe [skip ci]" || true
+          git push origin HEAD:arena/e8b62b49-iron-star-armada || true
