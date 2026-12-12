@@ -54,13 +54,18 @@ jobs:
       # jar が正しく作られているか（Mod クラスとメタデータが入っているか）を検証する
       - name: Verify jar contents
         run: |
-          set -euo pipefail
+          set -uo pipefail
           JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)
           echo "Checking: $JAR ($(stat -c%s "$JAR") bytes)"
           echo "---- jar contents ----"
           unzip -l "$JAR"
-          unzip -l "$JAR" | grep -q 'META-INF/mods.toml'
-          unzip -l "$JAR" | grep -q 'com/ironstar/armada/IronStarArmada.class'
+          unzip -l "$JAR" > jar-list.txt
+          echo "---- mods.toml present? ----"
+          grep 'META-INF/mods.toml' jar-list.txt || { echo "MISSING mods.toml"; { echo '## Failure'; echo '```'; unzip -l "$JAR"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          echo "---- mod class present? ----"
+          grep 'com/ironstar/armada/IronStarArmada.class' jar-list.txt || { echo "MISSING mod class"; { echo '## Failure'; echo '```'; unzip -l "$JAR"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          echo "---- natives ----"
+          grep 'natives/' jar-list.txt || echo "(no natives)" 
           unzip -p "$JAR" META-INF/mods.toml | head -n 20
           {
             echo "### Jar contents"
