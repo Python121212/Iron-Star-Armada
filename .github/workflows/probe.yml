@@ -1,0 +1,17 @@
+name: Probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Probe maven artifacts
+        run: |
+          echo "=== jolt-jni-Linux64 metadata ==="
+          curl -s --max-time 20 https://repo1.maven.org/maven2/com/github/stephengold/jolt-jni-Linux64/maven-metadata.xml | head -40
+          echo "=== check 5.1.0 dir ==="
+          curl -s --max-time 20 https://repo1.maven.org/maven2/com/github/stephengold/jolt-jni-Linux64/5.1.0/ | head -40
