@@ -101,9 +101,6 @@ dependencies {
     joltNatives "com.github.stephengold:jolt-jni-Windows64:${jolt_jni_version}:ReleaseSp@dll"
     joltNatives "com.github.stephengold:jolt-jni-MacOSX64:${jolt_jni_version}:ReleaseSp@dylib"
     joltNatives "com.github.stephengold:jolt-jni-MacOSX_ARM64:${jolt_jni_version}:ReleaseSp@dylib"
-
-    // jar を展開して natives/ に配置する
-    implementation configurations.joltNatives
 }
 
 // ネイティブライブラリを jar 内の natives/ にコピーする。
@@ -129,23 +126,80 @@ tasks.named('processResources', ProcessResources).configure {
         expand replaceProperties + [project: project]
     }
 
-    // Jolt ネイティブを natives/ に取り込む
-    from(configurations.joltNatives) {
+    // Jolt ネイティブは下の prepareJoltNatives タスクで build/natives に展開し、
+    // それを jar の natives/ へコピーする。
+    from(layout.buildDirectory.dir('natives')) {
         into 'natives'
-        // classifiers 付き artifact は元の名前が長いので、判別しやすい名前にする
-        rename { String fileName ->
-            // 例: jolt-jni-Linux64-5.1.0-ReleaseSp.so -> joltjni-linux-x64.so
-            def lower = fileName.toLowerCase(Locale.ROOT)
-            def ext = fileName.substring(fileName.lastIndexOf('.') + 1)
-            if (lower.contains('windows64') && lower.contains('arm')) return "joltjni-windows-arm64.${ext}"
-            if (lower.contains('windows64')) return "joltjni-windows-x64.${ext}"
-            if (lower.contains('linux_arm64') || lower.contains('linux-arm64')) return "joltjni-linux-arm64.${ext}"
-            if (lower.contains('linux64')) return "joltjni-linux-x64.${ext}"
-            if (lower.contains('macosx_arm64') || lower.contains('macos-arm64')) return "joltjni-macos-arm64.${ext}"
-            if (lower.contains('macosx64')) return "joltjni-macos-x64.${ext}"
-            return fileName
-        }
     }
+}
+
+// ---------------------------------------------------------------------------
+// Jolt JNI のネイティブライブラリを build/natives へ展開する。
+// Maven の classifier 付き artifact が「ネイティブそのもの」でも
+// 「ネイティブを内包した jar」でも動くように両対応する。
+// ---------------------------------------------------------------------------
+tasks.register('prepareJoltNatives') {
+    def cfg = configurations.joltNatives
+    def outDir = layout.buildDirectory.dir('natives')
+
+    doLast {
+        def dest = outDir.get().asFile
+        delete(dest)
+        dest.mkdirs()
+
+        cfg.files.each { f ->
+            def lower = f.name.toLowerCase(Locale.ROOT)
+            def target = null
+            if (lower.contains('windows') && lower.contains('arm')) {
+                target = 'joltjni-windows-arm64'
+            } else if (lower.contains('windows')) {
+                target = 'joltjni-windows-x64'
+            } else if (lower.contains('linux') && lower.contains('arm')) {
+                target = 'joltjni-linux-arm64'
+            } else if (lower.contains('linux')) {
+                target = 'joltjni-linux-x64'
+            } else if (lower.contains('macos') && lower.contains('arm')) {
+                target = 'joltjni-macos-arm64'
+            } else if (lower.contains('macos')) {
+                target = 'joltjni-macos-x64'
+            }
+            if (target == null) {
+                logger.warn("[jolt] unknown native artifact: " + f.name)
+                return
+            }
+
+            if (f.name.toLowerCase(Locale.ROOT).endsWith('.jar')) {
+                // ネイティブを内包した jar を展開する
+                def zip = new java.util.zip.ZipFile(f)
+                try {
+                    zip.entries().each { entry ->
+                        if (entry.directory) return
+                        def n = entry.name.toLowerCase(Locale.ROOT)
+                        if (!(n.endsWith('.so') || n.endsWith('.dll') || n.endsWith('.dylib'))) return
+                        def ext = entry.name.substring(entry.name.lastIndexOf('.') + 1)
+                        def outFile = new File(dest, target + '.' + ext)
+                        outFile.bytes = zip.getInputStream(entry).bytes
+                        logger.lifecycle("[jolt] extracted " + entry.name + " -> " + outFile.name)
+                    }
+                } finally {
+                    zip.close()
+                }
+            } else {
+                // ネイティブそのもの
+                def ext = f.name.substring(f.name.lastIndexOf('.') + 1)
+                def outFile = new File(dest, target + '.' + ext)
+                outFile.bytes = f.bytes
+                logger.lifecycle("[jolt] copied " + f.name + " -> " + outFile.name)
+            }
+        }
+
+        def produced = dest.listFiles()
+        logger.lifecycle("[jolt] natives in build/natives: " + (produced == null ? [] : produced*.name))
+    }
+}
+
+tasks.named('processResources').configure {
+    dependsOn 'prepareJoltNatives'
 }
 
 tasks.named('jar', Jar).configure {
@@ -167,3 +221,4 @@ tasks.named('jar', Jar).configure {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
