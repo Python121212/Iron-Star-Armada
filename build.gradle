@@ -96,11 +96,12 @@ dependencies {
 
     // --- Jolt JNI (ネイティブライブラリ: 各プラットフォーム) ---
     // 1.20.1 は Java 17 なので 5.1.0 系(Java 11 互換)を使う。
-    joltNatives "com.github.stephengold:jolt-jni-Linux64:${jolt_jni_version}:ReleaseSp@so"
-    joltNatives "com.github.stephengold:jolt-jni-Linux_ARM64:${jolt_jni_version}:ReleaseSp@so"
-    joltNatives "com.github.stephengold:jolt-jni-Windows64:${jolt_jni_version}:ReleaseSp@dll"
-    joltNatives "com.github.stephengold:jolt-jni-MacOSX64:${jolt_jni_version}:ReleaseSp@dylib"
-    joltNatives "com.github.stephengold:jolt-jni-MacOSX_ARM64:${jolt_jni_version}:ReleaseSp@dylib"
+    // ネイティブは classifier 付きの jar (中に .so/.dll/.dylib が入っている)
+    joltNatives "com.github.stephengold:jolt-jni-Linux64:${jolt_jni_version}:ReleaseSp@jar"
+    joltNatives "com.github.stephengold:jolt-jni-Linux_ARM64:${jolt_jni_version}:ReleaseSp@jar"
+    joltNatives "com.github.stephengold:jolt-jni-Windows64:${jolt_jni_version}:ReleaseSp@jar"
+    joltNatives "com.github.stephengold:jolt-jni-MacOSX64:${jolt_jni_version}:ReleaseSp@jar"
+    joltNatives "com.github.stephengold:jolt-jni-MacOSX_ARM64:${jolt_jni_version}:ReleaseSp@jar"
 }
 
 // ネイティブライブラリを jar 内の natives/ にコピーする。
@@ -172,6 +173,7 @@ tasks.register('prepareJoltNatives') {
                 // ネイティブを内包した jar を展開する
                 def zip = new java.util.zip.ZipFile(f)
                 try {
+                    logger.lifecycle("[jolt] contents of " + f.name + ": " + zip.entries().collect { it.name }.join(", "))
                     zip.entries().each { entry ->
                         if (entry.directory) return
                         def n = entry.name.toLowerCase(Locale.ROOT)
