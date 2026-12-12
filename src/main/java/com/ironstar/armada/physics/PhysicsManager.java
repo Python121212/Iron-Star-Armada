@@ -32,6 +32,14 @@ public final class PhysicsManager {
     /** ワールドごとの物理ブロック。キーは dimension の文字列。 */
     private final Map<String, List<Tracked>> blocksByDimension = new ConcurrentHashMap<>();
 
+    /**
+     * 物理エンジンを無効化するフラグ。
+     * JVM 引数 {@code -Dironstararmada.disablePhysics=true} で起動すると
+     * 物理機能を使わずにゲームを起動できる（トラブルシュート用）。
+     */
+    private static final boolean DISABLED =
+            Boolean.getBoolean("ironstararmada.disablePhysics");
+
     private ArmadaPhysicsWorld physicsWorld;
     private boolean initialized = false;
 
@@ -51,13 +59,20 @@ public final class PhysicsManager {
             return;
         }
         initialized = true;
+        if (DISABLED) {
+            this.physicsWorld = null;
+            LOGGER.warn("[Iron Star Armada] Physics disabled via system property "
+                    + "(ironstararmada.disablePhysics=true)");
+            return;
+        }
         try {
             this.physicsWorld = ArmadaPhysicsWorld.get();
             LOGGER.info("[Iron Star Armada] Physics manager initialized");
         } catch (Throwable t) {
             this.physicsWorld = null;
             LOGGER.error("[Iron Star Armada] Failed to initialize the physics engine. "
-                    + "Physics blocks will be disabled.", t);
+                    + "Physics blocks will be disabled. "
+                    + "Use -Dironstararmada.disablePhysics=true to skip physics entirely.", t);
         }
     }
 
@@ -142,7 +157,7 @@ public final class PhysicsManager {
             list.removeIf(tracked -> {
                 if (tracked.entity.isRemoved()) {
                     physicsWorld.system().getBodyInterface()
-                            .destroyBody(tracked.block.body().getId());
+                            .destroyBody(tracked.block.bodyId());
                     return true;
                 }
                 return false;
@@ -160,7 +175,7 @@ public final class PhysicsManager {
         list.removeIf(tracked -> {
             if (tracked.block == block) {
                 if (isAvailable()) {
-                    physicsWorld.system().getBodyInterface().destroyBody(block.body().getId());
+                    physicsWorld.system().getBodyInterface().destroyBody(block.bodyId());
                 }
                 tracked.entity.discard();
                 return true;
@@ -176,7 +191,7 @@ public final class PhysicsManager {
             return;
         }
         for (Tracked tracked : removed) {
-            physicsWorld.system().getBodyInterface().destroyBody(tracked.block.body().getId());
+            physicsWorld.system().getBodyInterface().destroyBody(tracked.block.bodyId());
             tracked.entity.discard();
         }
     }

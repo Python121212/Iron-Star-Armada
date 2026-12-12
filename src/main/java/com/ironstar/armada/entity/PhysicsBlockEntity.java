@@ -16,6 +16,12 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>サーバー側では毎 tick {@link PhysicalBlock} の位置・回転を読み取って
  * 自分の位置と向きに反映する。クライアント側ではその位置にブロックを描画する。</p>
+ *
+ * <p><b>重要:</b> このクラスは Jolt の型（{@code com.github.stephengold.joltjni.*}）を
+ * 一切参照してはいけない。エンティティはクライアント側でも生成・tick されるため、
+ * ここで Jolt の型に触れると、ネイティブが初期化されていない環境で
+ * クラス解決に失敗して起動時例外になる。Jolt とのやり取りは
+ * {@link PhysicalBlock} のメソッド越しに行い、必要な値は double 配列で受け取る。</p>
  */
 public class PhysicsBlockEntity extends Entity {
 
@@ -23,7 +29,7 @@ public class PhysicsBlockEntity extends Entity {
     public static final EntityDataAccessor<Integer> DATA_KIND =
             SynchedEntityData.defineId(PhysicsBlockEntity.class, EntityDataSerializers.INT);
 
-    // ブロックの上面の向き（FACING の enum ordinal）
+    /** ブロックの上面の向き（Direction の 3D データ値）。 */
     public static final EntityDataAccessor<Integer> DATA_FACING =
             SynchedEntityData.defineId(PhysicsBlockEntity.class, EntityDataSerializers.INT);
 
@@ -43,7 +49,7 @@ public class PhysicsBlockEntity extends Entity {
         PhysicsBlockEntity entity = new PhysicsBlockEntity(type, level);
         entity.physicalBlock = physicalBlock;
         entity.entityData.set(DATA_KIND, KIND_ASSEMBLER);
-        entity.entityData.set(DATA_FACING, up.ordinal());
+        entity.entityData.set(DATA_FACING, up.get3DDataValue());
 
         Vec3 p = physicalBlock.position();
         entity.setPos(p.x, p.y, p.z);
@@ -69,31 +75,20 @@ public class PhysicsBlockEntity extends Entity {
             // 物理的な位置をエンティティ位置へ反映（毎 tick）
             Vec3 p = physicalBlock.position();
             setPos(p.x, p.y, p.z);
-            // 回転も反映（yaw/pitch への近似）
-            com.github.stephengold.joltjni.Quat q = physicalBlock.rotation();
-            updateRotationFromQuat(q);
+
+            // 回転は「上面がどの方向を向いているか」から yaw/pitch を近似する。
+            // Jolt の型を直接触らないよう、double[3] で受け取る。
+            double[] up = physicalBlock.upVector();
+            applyUpVector(up[0], up[1], up[2]);
         }
     }
 
     /**
-     * Jolt のクォータニオンから Minecraft の yaw/pitch を近似計算する。
-     * （完全な 3 軸回転は Minecraft のエンティティでは表現しきれないため近似）
+     * ローカル上方向のベクトルから yaw/pitch を近似計算する。
      */
-    private void updateRotationFromQuat(com.github.stephengold.joltjni.Quat q) {
-        // ローカル +Y 軸がどこを向いているかから yaw/pitch を求める
-        float x = q.getX();
-        float y = q.getY();
-        float z = q.getZ();
-        float w = q.getW();
-
-        // 回転行列の 2 列目（ローカル +Y の行き先）= (2(xy - wz), 1-2(x²+z²), 2(yz + wx))
-        double upX = 2.0 * (x * y - w * z);
-        double upY = 1.0 - 2.0 * (x * x + z * z);
-        double upZ = 2.0 * (y * z + w * x);
-
+    private void applyUpVector(double upX, double upY, double upZ) {
         double yaw = Math.toDegrees(Math.atan2(upX, upZ));
         double pitch = Math.toDegrees(Math.asin(Math.max(-1.0, Math.min(1.0, upY))));
-
         setYRot((float) yaw);
         setXRot((float) pitch);
     }
@@ -101,7 +96,7 @@ public class PhysicsBlockEntity extends Entity {
     @Override
     protected void defineSynchedData() {
         this.entityData.define(DATA_KIND, KIND_ASSEMBLER);
-        this.entityData.define(DATA_FACING, Direction.NORTH.ordinal());
+        this.entityData.define(DATA_FACING, Direction.NORTH.get3DDataValue());
     }
 
     @Override

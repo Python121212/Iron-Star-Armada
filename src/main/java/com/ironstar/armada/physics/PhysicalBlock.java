@@ -91,9 +91,38 @@ public final class PhysicalBlock {
         return new net.minecraft.world.phys.Vec3(p.x(), p.y(), p.z());
     }
 
-    /** 現在の回転。 */
-    public Quat rotation() {
-        return body.getRotation();
+    /**
+     * ブロックのローカル上方向 (0,1,0) がワールドでどの方向を向いているかを返す。
+     *
+     * <p>Jolt の型を呼び出し側へ漏らさないための API。
+     * 戻り値は正規化された {@code [x, y, z]}。</p>
+     */
+    public double[] upVector() {
+        Quat q = body.getRotation();
+        float x = q.getX();
+        float y = q.getY();
+        float z = q.getZ();
+        float w = q.getW();
+
+        // 回転行列の 2 列目 = ローカル +Y の行き先
+        double ux = 2.0 * ((double) x * y - (double) w * z);
+        double uy = 1.0 - 2.0 * ((double) x * x + (double) z * z);
+        double uz = 2.0 * ((double) y * z + (double) w * x);
+
+        double len = Math.sqrt(ux * ux + uy * uy + uz * uz);
+        if (len < 1e-6) {
+            return new double[]{0.0, 1.0, 0.0};
+        }
+        return new double[]{ux / len, uy / len, uz / len};
+    }
+
+    /**
+     * 現在の回転をクォータニオン配列 {@code [x, y, z, w]} で返す。
+     * こちらも Jolt の型を漏らさないための API。
+     */
+    public double[] rotationQuaternion() {
+        Quat q = body.getRotation();
+        return new double[]{q.getX(), q.getY(), q.getZ(), q.getW()};
     }
 
     /**
@@ -115,9 +144,19 @@ public final class PhysicalBlock {
                 (float) (-direction.x * strength * 0.35)));
     }
 
-    /** 物理ボディ。 */
-    public Body body() {
-        return body;
+    /**
+     * 指定した方向へインパルス（瞬間的な力）を与える。
+     * Jolt の型を呼び出し側へ漏らさないための API。
+     */
+    public void applyImpulse(double x, double y, double z) {
+        body.addImpulse(new Vec3((float) x, (float) y, (float) z));
+    }
+
+    /**
+     * 物理ボディの ID。破棄処理などに使う。
+     */
+    public int bodyId() {
+        return body.getId();
     }
 
     /** 生成時のブロック座標。 */
