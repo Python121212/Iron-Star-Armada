@@ -40,14 +40,8 @@ jobs:
         run: ./gradlew build --no-daemon > build.log 2>&1 || true
         # 失敗しても次のステップでログを出すため continue-on-error
 
-      - name: Publish build log to summary
-        run: |
-          {
-            echo "## build.log tail"
-            echo '```'
-            tail -c 60000 build.log
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Show build log
+        run: tail -c 50000 build.log
 
       - name: Verify jar contents
         run: |
