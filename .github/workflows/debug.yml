@@ -9,17 +9,33 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: arena/e8b62b49-iron-star-armada
-      - name: Query Maven Central
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build
+        continue-on-error: true
+        run: |
+          ./gradlew build --no-daemon --console=plain > build.log 2>&1
+          echo "EXIT=$?" >> build.log
+      - name: Report
+        if: always()
         run: |
           {
-            for a in jolt-jni-Linux64 jolt-jni-Linux_ARM64 jolt-jni-Windows64 jolt-jni-MacOSX64 jolt-jni-MacOSX_ARM64 jolt-jni jolt-jni-Android; do
-              echo "=== $a ==="
-              curl -s --max-time 20 "https://repo1.maven.org/maven2/com/github/stephengold/$a/5.1.0/" | grep -oE '>[^<]+\.(so|dll|dylib|jar)<' | head -40
-              echo
-            done
-          } > probe.txt 2>&1
+            echo "### build/libs"
+            ls -laR build/libs 2>&1 || true
+            echo
+            echo "### natives"
+            ls -laR build/natives 2>&1 || true
+            echo
+            echo "### errors"
+            grep -nE "error:|FAILURE|What went wrong|Caused by|Could not|Exception|\[jolt\]|BUILD " build.log | head -80 || true
+            echo
+            echo "### tail"
+            tail -80 build.log || true
+          } > ci-report.txt
           git config user.name bot
           git config user.email bot@example.com
-          git add -f probe.txt
-          git commit -m "probe [skip ci]" || true
+          git add -f ci-report.txt
+          git commit -m "ci report [skip ci]" || true
           git push origin HEAD:arena/e8b62b49-iron-star-armada || true
